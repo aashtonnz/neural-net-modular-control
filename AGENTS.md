@@ -3,6 +3,7 @@
 Follow-up experiments testing claims in github.com/slojazfan/neural-net-modular-control: does discrete
 goal-panel search help when the target behaviour is not already in the panel, and when domains overlap?
 Scripts are modified copies of that repository's experiments; nothing here is pushed to it.
+GPU runs go through `gpu_tests_colab.ipynb`, which the owner runs on Google Colab; cloud sessions have no GPU.
 
 This project follows ai-working-practices. Read its README at the start of every conversation, and check its
 CHANGELOG.md at least once a day in longer work.

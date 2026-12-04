@@ -1,0 +1,78 @@
+  seed 0: routed-steer=14.8%/+0.26pp | oracle-code=15.6%
+  seed 0: p1=100.0% K=4 ARI=0.88 | base=98.0% | ours=13.3%/+0.26pp | ft=14.8%/+54.17pp | lora=7.8%/+55.47pp | steer=13.3%/+78.39pp (101.4s)
+  seed 1: routed-steer=13.3%/+0.00pp | oracle-code=16.4%
+  seed 1: p1=100.0% K=4 ARI=0.88 | base=98.8% | ours=13.3%/+0.00pp | ft=16.4%/+50.00pp | lora=14.1%/+38.80pp | steer=14.1%/+73.70pp (88.2s)
+  seed 2: routed-steer=18.0%/-0.52pp | oracle-code=18.0%
+  seed 2: p1=100.0% K=4 ARI=0.95 | base=98.4% | ours=15.6%/+0.00pp | ft=14.1%/+48.18pp | lora=18.0%/+72.92pp | steer=18.0%/+67.97pp (80.3s)
+  seed 3: routed-steer=22.7%/+0.00pp | oracle-code=17.2%
+  seed 3: p1=100.0% K=4 ARI=0.86 | base=84.0% | ours=17.2%/+0.00pp | ft=26.6%/+35.94pp | lora=12.5%/+65.89pp | steer=22.7%/+70.05pp (92.7s)
+  seed 4: routed-steer=12.5%/-0.26pp | oracle-code=17.2%
+  seed 4: p1=99.8% K=4 ARI=0.75 | base=68.9% | ours=13.3%/+0.00pp | ft=17.2%/+20.05pp | lora=17.2%/+23.70pp | steer=12.5%/+42.71pp (150.2s)
+  seed 5: routed-steer=22.7%/+0.26pp | oracle-code=15.6%
+  seed 5: p1=100.0% K=4 ARI=0.95 | base=88.9% | ours=14.1%/+0.00pp | ft=11.7%/+35.42pp | lora=13.3%/+45.31pp | steer=25.0%/+17.97pp (162.2s)
+  seed 6: routed-steer=15.6%/+1.82pp | oracle-code=15.6%
+  seed 6: p1=100.0% K=4 ARI=0.77 | base=88.5% | ours=14.1%/+1.56pp | ft=17.2%/+44.53pp | lora=14.8%/+48.70pp | steer=15.6%/+71.09pp (159.2s)
+  seed 7: routed-steer=18.8%/+0.00pp | oracle-code=16.4%
+  seed 7: p1=99.4% K=4 ARI=0.91 | base=93.6% | ours=14.1%/+0.00pp | ft=19.5%/+50.00pp | lora=13.3%/+71.35pp | steer=19.5%/+64.32pp (152.1s)
+  seed 8: routed-steer=14.1%/+0.78pp | oracle-code=16.4%
+  seed 8: p1=100.0% K=4 ARI=0.94 | base=87.9% | ours=14.8%/-0.26pp | ft=11.7%/+50.52pp | lora=14.1%/+43.23pp | steer=14.8%/+73.96pp (164.3s)
+  seed 9: routed-steer=23.4%/+0.00pp | oracle-code=15.6%
+  seed 9: p1=100.0% K=4 ARI=0.80 | base=96.1% | ours=14.1%/+0.00pp | ft=12.5%/+35.68pp | lora=10.9%/+29.95pp | steer=21.9%/+70.57pp (169.1s)
+  seed 10: routed-steer=10.2%/+0.00pp | oracle-code=15.6%
+  seed 10: p1=100.0% K=4 ARI=0.87 | base=98.6% | ours=13.3%/+0.00pp | ft=16.4%/+54.17pp | lora=16.4%/+68.23pp | steer=10.9%/+66.93pp (164.4s)
+  seed 11: routed-steer=19.5%/+0.26pp | oracle-code=15.6%
+  seed 11: p1=100.0% K=4 ARI=0.87 | base=98.8% | ours=15.6%/+0.00pp | ft=20.3%/+51.04pp | lora=14.8%/+52.34pp | steer=18.8%/+74.22pp (112.0s)
+  seed 12: routed-steer=18.0%/+0.78pp | oracle-code=15.6%
+  seed 12: p1=100.0% K=4 ARI=0.84 | base=98.2% | ours=11.7%/+0.00pp | ft=16.4%/+55.99pp | lora=10.9%/+50.00pp | steer=25.8%/+77.60pp (124.7s)
+  seed 13: routed-steer=19.5%/+0.52pp | oracle-code=16.4%
+  seed 13: p1=100.0% K=4 ARI=0.89 | base=99.6% | ours=16.4%/+0.26pp | ft=10.2%/+49.48pp | lora=15.6%/+62.76pp | steer=14.8%/+80.99pp (184.3s)
+  seed 14: routed-steer=12.5%/+0.00pp | oracle-code=17.2%
+  seed 14: p1=100.0% K=4 ARI=0.90 | base=99.0% | ours=14.1%/+0.00pp | ft=10.2%/+62.76pp | lora=7.8%/+74.74pp | steer=11.7%/+79.95pp (186.7s)
+  seed 15: routed-steer=12.5%/+0.26pp | oracle-code=17.2%
+  seed 15: p1=100.0% K=4 ARI=0.96 | base=99.4% | ours=12.5%/+0.00pp | ft=16.4%/+64.84pp | lora=10.2%/+63.28pp | steer=11.7%/+82.29pp (199.6s)
+  seed 16: routed-steer=17.2%/+18.75pp | oracle-code=16.4%
+  seed 16: p1=100.0% K=5 ARI=0.64 | base=91.6% | ours=12.5%/+21.61pp | ft=12.5%/+48.70pp | lora=10.2%/+65.62pp | steer=15.6%/+74.22pp (202.8s)
+  seed 17: routed-steer=19.5%/+1.30pp | oracle-code=15.6%
+  seed 17: p1=99.4% K=4 ARI=0.71 | base=86.3% | ours=12.5%/+0.78pp | ft=15.6%/+34.37pp | lora=11.7%/+52.34pp | steer=17.2%/+66.15pp (197.5s)
+  seed 18: routed-steer=11.7%/+0.26pp | oracle-code=17.2%
+  seed 18: p1=100.0% K=4 ARI=0.93 | base=99.2% | ours=14.8%/+0.00pp | ft=10.9%/+68.75pp | lora=12.5%/+62.50pp | steer=10.9%/+76.04pp (198.7s)
+  seed 19: routed-steer=13.3%/+0.78pp | oracle-code=15.6%
+  seed 19: p1=100.0% K=4 ARI=0.84 | base=98.4% | ours=12.5%/+0.52pp | ft=16.4%/+50.78pp | lora=14.1%/+73.70pp | steer=10.9%/+70.31pp (192.1s)
+  seed 20: routed-steer=14.1%/+0.00pp | oracle-code=17.2%
+  seed 20: p1=100.0% K=4 ARI=0.91 | base=82.4% | ours=17.2%/+0.00pp | ft=12.5%/+58.85pp | lora=10.2%/+59.11pp | steer=14.1%/+71.61pp (192.4s)
+  seed 21: routed-steer=12.5%/+1.30pp | oracle-code=14.8%
+  seed 21: p1=100.0% K=3 ARI=0.62 | base=72.5% | ours=12.5%/+0.52pp | ft=11.7%/+39.06pp | lora=11.7%/+35.16pp | steer=12.5%/+39.58pp (129.3s)
+  seed 22: routed-steer=16.4%/+0.00pp | oracle-code=16.4%
+  seed 22: p1=100.0% K=4 ARI=0.92 | base=98.6% | ours=12.5%/+0.00pp | ft=10.2%/+47.14pp | lora=16.4%/+61.20pp | steer=13.3%/+68.23pp (107.8s)
+  seed 23: routed-steer=14.8%/+0.00pp | oracle-code=15.6%
+  seed 23: p1=100.0% K=4 ARI=0.94 | base=90.6% | ours=13.3%/+0.00pp | ft=13.3%/+49.22pp | lora=7.0%/+61.98pp | steer=16.4%/+68.23pp (91.0s)
+  seed 24: routed-steer=14.8%/+0.26pp | oracle-code=15.6%
+  seed 24: p1=100.0% K=4 ARI=0.89 | base=99.6% | ours=14.1%/+0.00pp | ft=16.4%/+55.47pp | lora=10.2%/+57.03pp | steer=17.2%/+83.85pp (83.3s)
+  seed 25: routed-steer=18.0%/+0.52pp | oracle-code=15.6%
+  seed 25: p1=100.0% K=4 ARI=0.94 | base=100.0% | ours=14.1%/+0.00pp | ft=19.5%/+58.07pp | lora=13.3%/+79.95pp | steer=18.8%/+84.38pp (83.6s)
+  seed 26: routed-steer=10.2%/+0.00pp | oracle-code=17.2%
+  seed 26: p1=100.0% K=4 ARI=0.83 | base=96.9% | ours=12.5%/+0.26pp | ft=15.6%/+47.92pp | lora=10.9%/+50.26pp | steer=12.5%/+64.32pp (89.1s)
+  seed 27: routed-steer=10.2%/+0.00pp | oracle-code=15.6%
+  seed 27: p1=100.0% K=4 ARI=0.83 | base=97.5% | ours=15.6%/+0.00pp | ft=9.4%/+40.36pp | lora=13.3%/+67.97pp | steer=10.9%/+63.02pp (84.0s)
+  seed 28: routed-steer=18.0%/+0.00pp | oracle-code=18.0%
+  seed 28: p1=100.0% K=4 ARI=0.86 | base=98.0% | ours=14.1%/+0.00pp | ft=11.7%/+62.76pp | lora=10.9%/+65.62pp | steer=16.4%/+80.47pp (83.6s)
+  seed 29: routed-steer=12.5%/+0.00pp | oracle-code=16.4%
+  seed 29: p1=100.0% K=4 ARI=0.87 | base=98.4% | ours=11.7%/+0.00pp | ft=11.7%/+42.71pp | lora=8.6%/+48.44pp | steer=14.1%/+79.95pp (88.9s)
+  seed 30: routed-steer=15.6%/+0.00pp | oracle-code=16.4%
+  seed 30: p1=100.0% K=4 ARI=0.90 | base=89.1% | ours=12.5%/+0.00pp | ft=26.6%/+52.34pp | lora=17.2%/+75.00pp | steer=17.2%/+83.33pp (90.3s)
+  seed 31: routed-steer=14.8%/-0.78pp | oracle-code=15.6%
+  seed 31: p1=99.0% K=4 ARI=0.89 | base=99.0% | ours=15.6%/+0.26pp | ft=11.7%/+52.34pp | lora=11.7%/+50.26pp | steer=20.3%/+75.52pp (89.0s)
+
+Condition: novel | per-seed Task-0 results (ours): [np.float64(13.3), np.float64(13.3), np.float64(15.6), np.float64(17.2), np.float64(13.3), np.float64(14.1), np.float64(14.1), np.float64(14.1), np.float64(14.8), np.float64(14.1), np.float64(13.3), np.float64(15.6), np.float64(11.7), np.float64(16.4), np.float64(14.1), np.float64(12.5), np.float64(12.5), np.float64(12.5), np.float64(14.8), np.float64(12.5), np.float64(17.2), np.float64(12.5), np.float64(12.5), np.float64(13.3), np.float64(14.1), np.float64(14.1), np.float64(12.5), np.float64(15.6), np.float64(14.1), np.float64(11.7), np.float64(12.5), np.float64(15.6)]
+Oracle code ceiling on Task 0: 16.3% (per seed [np.float64(15.6), np.float64(16.4), np.float64(18.0), np.float64(17.2), np.float64(17.2), np.float64(15.6), np.float64(15.6), np.float64(16.4), np.float64(16.4), np.float64(15.6), np.float64(15.6), np.float64(15.6), np.float64(15.6), np.float64(16.4), np.float64(17.2), np.float64(17.2), np.float64(16.4), np.float64(15.6), np.float64(17.2), np.float64(15.6), np.float64(17.2), np.float64(14.8), np.float64(16.4), np.float64(15.6), np.float64(15.6), np.float64(15.6), np.float64(17.2), np.float64(15.6), np.float64(18.0), np.float64(16.4), np.float64(16.4), np.float64(15.6)])
+
+S-2 TinyTransformer v2 (32 seeds, cpu, 4294.9s)
+Discovered modules per seed: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 4, 4, 4, 4, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] (true tasks: 4), ARI: [0.88, 0.88, 0.95, 0.86, 0.75, 0.95, 0.77, 0.91, 0.94, 0.8, 0.87, 0.87, 0.84, 0.89, 0.9, 0.96, 0.64, 0.71, 0.93, 0.84, 0.91, 0.62, 0.92, 0.94, 0.89, 0.94, 0.83, 0.83, 0.86, 0.87, 0.9, 0.89] (mean 0.86)
+Base accuracy (all 4 tasks): 93.6% (untouched 3: 93.8%)
+Method                   | New task   | Untouched 3  | Retention drop
+--------------------------------------------------------------------
+Module-code search       |  13.9± 1.5% |        93.0% |         +0.81 pp
+Full fine-tuning         |  14.9± 4.2% |        44.7% |        +49.11 pp
+LoRA (rank 2)            |  12.5± 2.8% |        36.5% |        +57.28 pp
+Activation steering      |  15.9± 4.0% |        23.8% |        +70.06 pp
+Routed steering          |  15.7± 3.6% |        93.0% |         +0.83 pp

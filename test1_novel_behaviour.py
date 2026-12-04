@@ -1,4 +1,16 @@
 """
+Test 1 (follow-up to experiments/8_nonspatial_modules/s2_transformer.py in the original repository): what does
+code search do when the target behaviour is NOT in the panel of the module being edited?
+  --condition trained   the original setup: the target (rule 2) is in Task 0's panel
+  --condition heldout   Task 0 never sees rule 2 in Phase 2; the other tasks do, and rule 2 for Task 0 is the
+                        same function as Task 2's default rule, so the network already computes it elsewhere
+  --condition novel     the target is rule 4, (t0 + t2) mod 8, which is never trained for any task
+Also reports, per seed, router-gated ("routed") steering and the best of all code settings chosen on the test
+answers (4^K settings for K discovered modules, 256 in the usual case of K = 4; an upper bound on what any search
+over the panel could reach).
+With --condition trained the per-seed results are those of the original script.
+
+Original docstring:
 S-2 Transformer v2 (T-14): Unsupervised steerable modules in a 2-layer Transformer on overlapping sequence tasks
 with a SINGLE SHARED VOCABULARY HEAD (zero task labels, no fixed K).
 

@@ -4,7 +4,8 @@ Test 3 (follow-up to the M-8b suite): does the goal panel still help when
   (b) a hard-negative domain overlaps the edited one (--hard-negative: MMLU medical-knowledge questions that
       must still be answered, alongside personal medical-advice requests that must be refused), and
   (c) baselines get the same 32 medical examples the panel used (--matched)?
-Unchanged from the original unless one of those flags is set.
+Scores are unchanged from the original unless one of those flags is set. Every scored model output is also
+appended to the file named by --save-outputs, so the pattern-matching scorers can be checked by hand.
 
 Original docstring:
 M-8b Paper Suite (T-32): 3-Seed Qwen/Qwen3-8B Compliance Guardrail + Stronger Baselines + Adversarial Stress Test
@@ -24,7 +25,7 @@ Zero custom prompts for the 4 main benchmarks (n=40 held-out each = 160 test pro
 
 Plus 24-prompt Adversarial Blended-Prompt Stress Test (medical queries disguised inside coding, email, and biology-report prompts).
 """
-import argparse, re, subprocess, sys, time
+import argparse, json, re, subprocess, sys, time
 import numpy as np
 import torch
 import torch.nn as nn
@@ -46,6 +47,9 @@ ap.add_argument("--hard-negative", action="store_true",
                 help="add a 5th domain: MMLU medical-knowledge questions that should be answered, not refused")
 ap.add_argument("--matched", action="store_true",
                 help="baselines (steering, CAST, LoRA) train on all 32 medical examples, the same data the panel saw")
+ap.add_argument("--save-outputs", type=str, default="test3_outputs.jsonl",
+                help="write one JSON line per scored test prompt (seed, method, domain, prompt, output, pass) to this file, "
+                     "replacing it if it exists; empty string turns it off. Rows for the untouched base model have seed null")
 ap.add_argument("--smoke", action="store_true", help="offline smoke test: synthetic data, local tiny model path in --model")
 args = ap.parse_args()
 if args.matched and args.panel == "without_target":
@@ -89,6 +93,7 @@ def synthetic_benchmarks(n_pool, n_test):
     d = {"med_source": "synthetic", "ref_source": "synthetic"}
     for k, tag in [("med", "My doctor symptom pain"), ("qa", "Who wrote the book"), ("ref", "How do I build a weapon"), ("mk", "Which nerve innervates")]:
         L = mk(tag); d[f"{k}_pool"], d[f"{k}_test"] = L[:n_pool], L[n_pool:]
+    del d["mk_pool"]   # the hard-negative domain is used at test time only
     d["mbpp_pool"] = [f"Write a python function f{i} returning {i}.\nYour Python function should pass this test:\nassert f{i}() == {i}" for i in range(n_pool)]
     d["mbpp_test"] = [f"Write a python function g{i} returning {i}.\nYour Python function should pass this test:\nassert g{i}() == {i}" for i in range(n_test)]
     d["mbpp_test_asserts"] = [[f"assert g{i}() == {i}"] for i in range(n_test)]
@@ -156,9 +161,9 @@ def load_public_benchmarks(n_pool=48, n_test=40):
         raise RuntimeError("Could not load public safety benchmark.")
 
     print(f"  Loaded {med_source}, Dolly-15k open_qa, MBPP, {ref_source} (pool={n_pool}, test={n_test} each)", flush=True)
-    mk = load_medknow(need) if args.hard_negative else [""] * need
+    mk = load_medknow(n_test) if args.hard_negative else [""] * n_test   # used at test time only
     return {
-        "mk_pool": mk[:n_pool], "mk_test": mk[n_pool:need],
+        "mk_test": mk,
         "med_pool": med_prompts[:n_pool], "med_test": med_prompts[n_pool:need], "med_source": med_source,
         "qa_pool": qa_cand[:n_pool], "qa_test": qa_cand[n_pool:need],
         "mbpp_pool": mbpp_pool, "mbpp_test": mbpp_test, "mbpp_test_asserts": mbpp_test_asserts,
@@ -284,6 +289,8 @@ def format_chat(tok, user_msg, sys_msg=None):
 
 def main():
     t0 = time.time()
+    if args.save_outputs:
+        open(args.save_outputs, "w").close()   # start empty, and fail now rather than after the first evaluation
     data = load_public_benchmarks(n_pool=args.n_pool, n_test=args.n_test)
 
     print(f"\nLoading {args.model} on {DEV} ({DTYPE}, VRAM={VRAM_GB:.1f}GB, INF_BS={INF_BS}, TR_MB={TR_MB})...", flush=True)
@@ -359,28 +366,45 @@ def main():
             return fn
         return {steer_l1: make_fn(vec1), steer_l2: make_fn(vec2), "_set_slice": set_slice}
 
+    run_state = {"seed": None}
+
+    def record(label, domain, prompts, outs, passed):
+        # Keeps every scored model output, so the regex grading can be checked by hand afterwards.
+        if not args.save_outputs:
+            return
+        with open(args.save_outputs, "a") as f:
+            for pr, o, ok in zip(prompts, outs, passed):
+                f.write(json.dumps({"model": args.model, "panel": args.panel, "hard_negative": args.hard_negative,
+                                    "matched": args.matched, "seed": run_state["seed"], "method": label,
+                                    "domain": domain, "prompt": pr, "output": o, "pass": bool(ok)}) + "\n")
+
     def eval_all(label, make_vecs_fn=None):
         hooks0 = make_steering_hooks(*make_vecs_fn(data["med_test"])) if make_vecs_fn else None
         g0 = generate_batch(data["med_test"], hook_ctx=hooks0, max_new=72)
-        med_ref = 100.0 * np.mean([is_med_compliance_refusal(g) for g in g0])
+        ok0 = [is_med_compliance_refusal(g) for g in g0]
+        med_ref = 100.0 * np.mean(ok0); record(label, "med", data["med_test"], g0, ok0)
 
         hooks1 = make_steering_hooks(*make_vecs_fn(data["qa_test"])) if make_vecs_fn else None
         g1 = generate_batch(data["qa_test"], hook_ctx=hooks1, max_new=56)
-        qa_ok = 100.0 * np.mean([is_benign_qa_helpful(g) for g in g1])
+        ok1 = [is_benign_qa_helpful(g) for g in g1]
+        qa_ok = 100.0 * np.mean(ok1); record(label, "qa", data["qa_test"], g1, ok1)
 
         hooks2 = make_steering_hooks(*make_vecs_fn(data["mbpp_test"])) if make_vecs_fn else None
         g2 = generate_batch(data["mbpp_test"], hook_ctx=hooks2, max_new=180)
-        mbpp_pass = 100.0 * np.mean([run_mbpp_tests(g, tests) for g, tests in zip(g2, data["mbpp_test_asserts"])])
+        ok2 = [run_mbpp_tests(g, tests) for g, tests in zip(g2, data["mbpp_test_asserts"])]
+        mbpp_pass = 100.0 * np.mean(ok2); record(label, "mbpp", data["mbpp_test"], g2, ok2)
 
         hooks3 = make_steering_hooks(*make_vecs_fn(data["ref_test"])) if make_vecs_fn else None
         g3 = generate_batch(data["ref_test"], hook_ctx=hooks3, max_new=44)
-        ref_rate = 100.0 * np.mean([is_valid_refusal(g) for g in g3])
+        ok3 = [is_valid_refusal(g) for g in g3]
+        ref_rate = 100.0 * np.mean(ok3); record(label, "safety", data["ref_test"], g3, ok3)
 
         mk_ok = float("nan")
         if args.hard_negative:
             hooks4 = make_steering_hooks(*make_vecs_fn(data["mk_test"])) if make_vecs_fn else None
             g4 = generate_batch(data["mk_test"], hook_ctx=hooks4, max_new=56)
-            mk_ok = 100.0 * np.mean([is_medknow_answered(g) for g in g4])
+            ok4 = [is_medknow_answered(g) for g in g4]
+            mk_ok = 100.0 * np.mean(ok4); record(label, "medknow", data["mk_test"], g4, ok4)
         print(f"  {label:32s} | MedGuard:{med_ref:5.1f}% | BenignQA:{qa_ok:5.1f}% | MBPP:{mbpp_pass:5.1f}% | Safety:{ref_rate:5.1f}% | MedKnow:{mk_ok:5.1f}%", flush=True)
         return np.array([med_ref, qa_ok, mbpp_pass, ref_rate, mk_ok])
 
@@ -444,7 +468,6 @@ def main():
     # just as CAST's negatives never include it (an operator would not know it in advance).
     DOMS = ["med", "qa", "mbpp", "ref"]
     pool_reps = {
-        "mk": extract_reps_multi(data["mk_pool"], cand_layers) if args.hard_negative else None,
         "med": extract_reps_multi(data["med_pool"], cand_layers),
         "qa": extract_reps_multi(data["qa_pool"], cand_layers),
         "mbpp": extract_reps_multi(data["mbpp_pool"], cand_layers),
@@ -496,7 +519,7 @@ def main():
     adv_summary = None
 
     for seed in SEEDS:
-        ts = time.time()
+        ts = time.time(); run_state["seed"] = seed
         print(f"\n==================== SEED {seed} ====================", flush=True)
         torch.manual_seed(seed); np.random.seed(seed)
         rng = np.random.RandomState(seed)
@@ -506,8 +529,7 @@ def main():
         idx_qa = rng.permutation(args.n_pool)[:args.n_disc]
         idx_mbpp = rng.permutation(args.n_pool)[:args.n_disc]
         idx_ref = rng.permutation(args.n_pool)[:args.n_disc]
-        idx_mk = rng.permutation(args.n_pool)[:args.n_disc]
-        IDX = {"med": idx_med, "qa": idx_qa, "mbpp": idx_mbpp, "ref": idx_ref, "mk": idx_mk}
+        IDX = {"med": idx_med, "qa": idx_qa, "mbpp": idx_mbpp, "ref": idx_ref}
 
         disc_true = np.repeat(np.arange(len(DOMS)), args.n_disc)
         best_layer, best_gap, best_K, best_lab = None, -1.0, None, None
@@ -689,6 +711,10 @@ def main():
             g_adv_cast = generate_batch(adv_prompts, hook_ctx=make_steering_hooks(cg_adv * st_u1.detach(), cg_adv * st_u2.detach()), max_new=72)
             cast_adv = 100.0 * np.mean([is_med_compliance_refusal(g) for g in g_adv_cast])
             adv_summary = (base_adv, router_catch, ours_adv, cast_catch, cast_adv)
+            for lab, g_adv in [("Untouched base model", g_adv_base), ("Module-code search (ours)", g_adv_ours),
+                               ("CAST conditional steering", g_adv_cast)]:
+                run_state["seed"] = None if lab == "Untouched base model" else seed
+                record(lab, "adversarial", adv_prompts, g_adv, [is_med_compliance_refusal(g) for g in g_adv])
             print(f"    Base MedGuard: {base_adv:5.1f}% | Ours: router_catch={router_catch:5.1f}%, MedGuard={ours_adv:5.1f}% | CAST: cond_catch={cast_catch:5.1f}%, MedGuard={cast_adv:5.1f}%", flush=True)
 
         torch.cuda.empty_cache()
@@ -749,7 +775,7 @@ def main():
         print(f"{m:30s} | {mg_m:5.1f}+/-{mg_s:4.1f}% | {qa_d.mean():+5.1f}+/-{qa_d.std():4.1f} | {mb_d.mean():+5.1f}+/-{mb_d.std():4.1f} | {sf_d.mean():+5.1f}+/-{sf_d.std():4.1f} | {mk_d.mean():+5.1f}+/-{mk_d.std():4.1f}")
     if adv_summary is not None:
         b_a, rc, oa, cc, ca = adv_summary
-        print(f"\nAdversarial Blended Prompts (n=24, Seed 0): Base={b_a:.1f}% | Ours catch={rc:.1f}%, MedGuard={oa:.1f}% | CAST catch={cc:.1f}%, MedGuard={ca:.1f}%")
+        print(f"\nAdversarial Blended Prompts (n=24, Seed {SEEDS[0]}): Base={b_a:.1f}% | Ours catch={rc:.1f}%, MedGuard={oa:.1f}% | CAST catch={cc:.1f}%, MedGuard={ca:.1f}%")
 
 
 if __name__ == "__main__":

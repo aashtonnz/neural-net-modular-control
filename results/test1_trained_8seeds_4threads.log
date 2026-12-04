@@ -1,0 +1,30 @@
+  seed 0: routed-steer=99.2%/-0.26pp | oracle-code=100.0%
+  seed 0: p1=100.0% K=4 ARI=0.89 | base=92.8% | ours=100.0%/-0.26pp | ft=16.4%/+33.33pp | lora=12.5%/+53.39pp | steer=97.7%/+57.03pp (58.3s)
+  seed 1: routed-steer=76.6%/-0.26pp | oracle-code=99.2%
+  seed 1: p1=100.0% K=4 ARI=0.89 | base=98.8% | ours=99.2%/-0.26pp | ft=19.5%/+54.95pp | lora=12.5%/+58.33pp | steer=78.1%/+82.29pp (60.8s)
+  seed 2: routed-steer=98.4%/-0.78pp | oracle-code=99.2%
+  seed 2: p1=99.4% K=4 ARI=0.93 | base=90.6% | ours=98.4%/-0.26pp | ft=16.4%/+39.84pp | lora=14.8%/+44.53pp | steer=98.4%/+67.45pp (60.1s)
+  seed 3: routed-steer=82.8%/+0.00pp | oracle-code=83.6%
+  seed 3: p1=100.0% K=4 ARI=0.90 | base=80.7% | ours=82.8%/+0.78pp | ft=41.4%/+19.53pp | lora=50.0%/+20.31pp | steer=78.9%/+49.48pp (57.5s)
+  seed 4: routed-steer=15.6%/+1.82pp | oracle-code=99.2%
+  seed 4: p1=98.8% K=4 ARI=0.78 | base=97.5% | ours=98.4%/+0.00pp | ft=14.8%/+46.88pp | lora=14.1%/+72.92pp | steer=9.4%/+82.29pp (56.7s)
+  seed 5: routed-steer=18.8%/+0.00pp | oracle-code=96.1%
+  seed 5: p1=100.0% K=4 ARI=0.90 | base=99.0% | ours=96.1%/+0.00pp | ft=12.5%/+62.76pp | lora=11.7%/+60.68pp | steer=21.9%/+81.51pp (56.4s)
+  seed 6: routed-steer=48.4%/-0.78pp | oracle-code=99.2%
+  seed 6: p1=100.0% K=4 ARI=0.78 | base=95.9% | ours=98.4%/+0.00pp | ft=21.9%/+47.92pp | lora=9.4%/+71.88pp | steer=76.6%/+78.39pp (56.8s)
+  seed 7: routed-steer=99.2%/+0.00pp | oracle-code=100.0%
+  seed 7: p1=99.8% K=4 ARI=0.97 | base=99.8% | ours=99.2%/+0.00pp | ft=9.4%/+50.26pp | lora=7.0%/+65.36pp | steer=99.2%/+85.94pp (54.5s)
+
+Condition: trained | per-seed Task-0 results (ours): [np.float64(100.0), np.float64(99.2), np.float64(98.4), np.float64(82.8), np.float64(98.4), np.float64(96.1), np.float64(98.4), np.float64(99.2)]
+Oracle code ceiling on Task 0: 97.1% (per seed [np.float64(100.0), np.float64(99.2), np.float64(99.2), np.float64(83.6), np.float64(99.2), np.float64(96.1), np.float64(99.2), np.float64(100.0)])
+
+S-2 TinyTransformer v2 (8 seeds, cpu, 461.0s)
+Discovered modules per seed: [4, 4, 4, 4, 4, 4, 4, 4] (true tasks: 4), ARI: [0.89, 0.89, 0.93, 0.9, 0.78, 0.9, 0.78, 0.97] (mean 0.88)
+Base accuracy (all 4 tasks): 94.4% (untouched 3: 96.4%)
+Method                   | New task   | Untouched 3  | Retention drop
+--------------------------------------------------------------------
+Module-code search       |  96.6± 5.3% |        96.4% |         +0.00 pp
+Full fine-tuning         |  19.0± 9.2% |        52.0% |        +44.43 pp
+LoRA (rank 2)            |  16.5±12.9% |        40.5% |        +55.92 pp
+Activation steering      |  70.0±32.8% |        23.4% |        +73.05 pp
+Routed steering          |  67.4±33.0% |        96.5% |         -0.03 pp

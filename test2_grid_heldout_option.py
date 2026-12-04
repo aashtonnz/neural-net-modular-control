@@ -1,4 +1,11 @@
 """
+Test 2 (follow-up to experiments/3_grid_2d/levin2d.py in the original repository): can a tissue be steered to
+an option it never trained on? With --holdout, the centre tissue (4) never trains on the ring (option 3); the
+other 8 tissues do, and all share one network. After the original evaluation, the script reports how often the
+centre tissue draws the held-out option and, for comparison, a trained one.
+Unchanged from the original unless --holdout is set, apart from that extra report.
+
+Original docstring:
 2D test of "competent parts + small goal panel, steered by discovery + search" vs retraining.
 
 World: 3x3 grid of tissues, each 5x5 cells (15x15 cells). Each tissue has 4 options (goals):
