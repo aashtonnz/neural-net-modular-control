@@ -6,7 +6,7 @@ Follows: task board v1.12 (ai-working-practices), changelog to entry 40
 ## Doing (at most 3)
 
 ## Waiting on you
-- T-3: Run the GPU tests. Upload `gpu_tests_colab.ipynb` to Google Colab, choose a GPU runtime (a T4 is enough) and Run all, then send back `test3_logs.zip`. Raised 2026-12-01 as a Modal run; changed to Colab 2026-12-04 because cloud sessions cannot reach Modal or a browser.
+- T-3: Run the GPU tests. Upload `gpu_tests_colab.ipynb` to Google Colab, choose a GPU runtime and Run all (an L4 matches the original's 8B tables; a T4 also works, with the 8B model in 4-bit), then send back `test3_logs.zip`. Raised 2026-12-01 as a Modal run; changed to Colab 2026-12-04 because cloud sessions cannot reach Modal or a browser.
 - T-8: Decide whether to pass the proposed corrections to the original repository on to its author. Sent to you as a patch file on 2026-12-04; cloud sessions cannot push to that repository.
 
 ## Next (in order)
