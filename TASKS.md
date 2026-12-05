@@ -6,14 +6,14 @@ Follows: task board v1.12 (ai-working-practices), changelog to entry 40
 ## Doing (at most 3)
 
 ## Waiting on you
-- T-8: Decide whether to pass the proposed corrections to the original repository on to its author. Sent to you as a patch file on 2026-12-04; cloud sessions cannot push to that repository. The 5 December finding on disguised requests (FINDINGS.md, Test 3) is not in that patch.
-- T-11: Decide whether to run seeds 1 and 2 of the 8B runs (set `RUN_MORE_SEEDS = True` in the notebook; several more hours on an L4). The LLM results rest on one seed.
+- T-8: Choose how the proposed corrections reach the original repository, which you own: give a cloud session push access to it, or have the patch committed here for you to apply. The patch of 4 December does not yet include the 5 December finding on disguised requests (FINDINGS.md, Test 3).
 
 ## Next (in order)
 - T-12: Before any rerun of Test 3, tighten the textbook-question set: clinical subjects only, no repeated question, no question that needs its removed options, and questions phrased as people ask them.
 - T-10: Test whether routed steering's successes in the middle row of Test 1 reuse Task 2's computation.
 
 ## Done (newest first)
+- T-11: Seeds 1 and 2 of the 8B runs: not run, by the owner's decision. The LLM results stay at one seed, as FINDINGS.md says. 2026-12-05.
 - T-9: GPU results and write-up reviewed independently: no headline figure changed, five points of wording and one mis-scored answer corrected. The six script fixes from 4 December confirmed. [FINDINGS.md](FINDINGS.md) 2026-12-05.
 - T-6: GPU results written up after checking the saved answers by hand: on Qwen3-8B code search refuses 0 of 40 medical requests when the refusal is not in the menu, and the three routed methods cannot be told apart when it is. [FINDINGS.md](FINDINGS.md), [hand-check](results/test3_hand_check.md) 2026-12-05.
 - T-3: GPU tests run by the owner on a Colab L4. [results](results/gpu/) 2026-12-05.
