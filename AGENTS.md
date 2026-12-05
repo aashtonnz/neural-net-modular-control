@@ -8,6 +8,6 @@ GPU runs go through `gpu_tests_colab.ipynb`, which the owner runs on Google Cola
 This project follows ai-working-practices. Read its README at the start of every conversation, and check its
 CHANGELOG.md at least once a day in longer work.
 
-Practices: task board v1.12 (TASKS.md), style guide v1.1 (for FINDINGS.md), fresh-eyes review v1.2 (an
+Practices: task board v1.12 (TASKS.md), style guide v1.1 (for FINDINGS.md), fresh-eyes review v1.3 (an
 independent review of the test scripts before results are shared). Risk list v1.1 left out: this is a short
-set of experiments with no deployment; reconsider if it grows into a paper or a release. Changelog to entry 40.
+set of experiments with no deployment; reconsider if it grows into a paper or a release. Changelog to entry 41.
