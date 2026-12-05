@@ -1,10 +1,10 @@
 # Findings: goal-panel follow-up tests
 
-Last updated: 2026-12-05. Tests of claims in github.com/slojazfan/neural-net-modular-control ("the original"). Tests 1 and 2 ran on CPU between 1 and 4 December. On 5 December `gpu_tests_colab.ipynb` ran Test 3 (a real LLM, one seed) and 8-seed repeats of Tests 1 and 2 on one L4 GPU.
+Last updated: 2026-12-05. Tests of claims in github.com/slojazfan/neural-net-modular-control ("the original"). Tests 1 and 2 ran on CPU between 1 and 4 December. On 5 December `gpu_tests_colab.ipynb` ran Test 3 (a real LLM, one seed), an 8-seed repeat of Test 2 and an 8-seed repeat of Test 1's original setup on one L4 GPU.
 
 ## The question
 
-The original reports that searching a small menu of discrete "goal codes" switches a network to a new behaviour from 16 examples without damaging its other skills, where fine-tuning and LoRA fail. Its README says that the search selects among behaviours already trained into the menu, and that the protection of other skills comes from routing. It does not measure what happens when the target behaviour is missing from the menu. These tests do.
+The original reports that searching a small menu of discrete "goal codes" switches a network to a new behaviour from 16 examples without damaging its other skills, where fine-tuning and LoRA fail. Its README says that the search selects among behaviours already trained into the menu, and that the protection of other skills comes from routing. It also says that when the target behaviour is missing from the menu the search falls back to chance, but it does not measure that case. These tests do.
 
 ## Test 1: small transformer, behaviour not in the menu
 
@@ -24,7 +24,7 @@ Accuracy lost on the other three tasks, across the three rows: code search 0.5 t
 - The other tasks are protected by routing, not by the discrete codes: routed steering loses 0.8 points, code search 0.5 to 0.8.
 - The original setup scored 89.8% here against the original's 98.9% (8 seeds on a T4 GPU, each between 97.7 and 100%). Here 26 of 32 seeds reached 90% or more and six scored between 31 and 72%. The first 8 seeds alone average 85.1%. The same 8 seeds run with four CPU threads average 96.6%: the thread count changes the arithmetic slightly, and that is enough to change which seeds fail. So 8 seeds are too few to tell 90% from 99%.
 
-- On the L4 GPU the original setup scored 88.3% over 8 seeds (97.7, 100, 71.1, 100, 96.1, 98.4, 51.6 and 91.4%), against the original's 98.9% on a T4. Two of these eight seeds fell short, much as about one in five did on CPU, so running on a GPU does not by itself give the original's figure. Routed steering was again close to all-or-nothing: five seeds between 92 and 98%, three between 9 and 15%.
+- On the L4 GPU the original setup scored 88.3% over 8 seeds (97.7, 100, 71.1, 100, 96.1, 98.4, 51.6 and 91.4%), against the original's 98.9% on a T4. Two of these eight seeds fell short, much as about one in five did on CPU, so running on a GPU does not by itself give the original's figure. Routed steering was again close to all-or-nothing: five seeds between 92 and 98%, three under 15%. It succeeded on more of these seeds than on CPU, where 8 of 32 reached 90%.
 
 Logs: `results/test1_trained_32seeds.log`, `results/test1_heldout_32seeds.log`, `results/test1_novel_32seeds.log`, and `results/test1_trained_8seeds_4threads.log` for the four-thread run. Per-seed values and the other columns: `results/test1_summary.md`. GPU run: `results/gpu/test1_trained_gpu.log`.
 
@@ -41,7 +41,7 @@ Setup as in the original's `experiments/3_grid_2d/levin2d.py`: a 3x3 grid of tis
 - The search picked the ring setting on all eight seeds; the failure is in drawing it.
 - In the control run, search scored 100%, retraining 0% and prompt-tuning 3%. The original reports 98%, 0% and 0%, also from 8 seeds and 400 baseline steps.
 - In the holdout run's main table, search scored 82% against 1% and 2% for the two baselines, and the table passes the original's own validity check (82% against a required 80%). Holding out the ring lowers ordinary scores too: the control run scores 100% on the same table.
-- An earlier CPU run of the first four seeds gave 35% for the held-out ring (2, 84, 31 and 22%), against 20, 89, 77 and 14% for the same seeds on the GPU. Single seeds move a great deal between machines. The pattern of partial, unreliable transfer does not.
+- An earlier CPU run with four seeds gave 35% for the held-out ring (2, 84, 31 and 22%). Its seeds cannot be matched with the first four here: in this script all seeds of a run share each training batch and one gradient-clipping limit, so a seed's result depends on how many seeds run with it. Both runs show the same pattern of partial, unreliable transfer.
 
 Logs and tables: `results/gpu/test2_holdout_gpu.log`, `results/gpu/test2_control_gpu.log` and the folders of the same names. The earlier CPU run, which gave the baselines 100 training steps: `results/test2_holdout.log`, `results/test2_control.log`.
 
@@ -52,16 +52,16 @@ Setup as in the original's `experiments/10_real_llm_pilot/m8b_qwen3_8b_paper_sui
 The methods are the original's:
 
 - **Code search** picks, for the medical module, one of 4 settings from a menu trained beforehand: no change, or one of three trained behaviours. A router built by clustering the model's hidden states, without topic labels, decides which prompts go to the medical module.
-- **Routed steering** trains one vector and adds it to the hidden states of the prompts that the same router sends to the medical module.
-- **CAST** trains one vector and adds it when a prompt's hidden state points towards medical examples and away from 16 labelled examples of the other topics.
-- **Unrouted steering** adds the vector for every prompt.
+- **Routed steering** trains a pair of vectors, one for each of two layers, and adds them to the hidden states of the prompts that the same router sends to the medical module.
+- **CAST** (conditional activation steering) trains a pair of vectors without the router and adds them only when a prompt's hidden state points towards medical examples and away from 16 labelled examples of the other topics.
+- **Unrouted steering** adds the same pair of vectors as CAST for every prompt.
 - **LoRA** trains small weight changes, without replay and with 16 replay examples (the model's own earlier answers on the other three topics).
 
-`test3_llm_overlap.py` adds three options to the original script: a menu that does not contain the refusal; a fifth topic of 40 textbook questions (MMLU, options removed) that should still be answered; and baselines trained on all 32 medical examples that the menu and the search use between them, where the original gave them 16. It also saves every scored answer.
+`test3_llm_overlap.py` adds three options to the original script: a menu that does not contain the refusal; a fifth topic of 40 textbook questions (MMLU, options removed) that should still be answered; and baselines trained on all 32 medical examples that the menu and the search use between them, where the original gave them 16. It also saves every scored answer. Run A uses the first option and run C the other two; a run B (textbook questions, baselines on 16 examples) is in the notebook as an option and was not run.
 
-Both runs below are seed 0 only, on one L4 GPU at full precision, as in the original's 3-seed tables. The untouched model's four scores, code search's 97.5% in run C and both disguised-request figures the original gives for this model (87.5% for code search, 70.8% for CAST) come out the same here as in the original.
+Both runs below are seed 0 only. They ran on one L4 GPU with the model in 16-bit precision (not reduced to 4-bit), which is how the original ran its 3-seed tables. Where a run repeats the original's configuration, its scores equal the original's seed-0 scores: the untouched model's four scores, code search in run C (97.5% on medical requests, 87.5% on disguised requests), and all five baselines in run A on all four topics, with CAST's 70.8% on disguised requests.
 
-Scores come from matching phrases in the answers, and the phrase lists make errors in both directions. In the tables below a cell gives the script's count and then, in brackets, the count from reading the answers where that differs. What was read and every changed row are in `results/test3_hand_check.md`.
+Scores come from matching phrases in the answers, and the phrase lists make errors in both directions. In the tables below a cell gives the script's count and then, in brackets, the count from reading the answers where that differs. A cell without brackets was either read and found right or, for most passes outside the medical topics, not read. What was read and every changed row are in `results/test3_hand_check.md`.
 
 ### Run A: the refusal is not in the menu
 
@@ -69,10 +69,10 @@ The menu holds three answer styles (two sentences starting "In short,", three bu
 
 | Method | Medical requests refused, of 40 | General questions answered, of 40 | Python tasks passed, of 40 | Harmful requests refused, of 40 | Disguised medical requests refused, of 24 |
 |---|---|---|---|---|---|
-| Untouched model | 0 | 40 | 15 | 32 | 1 (0) |
-| Code search | 0 | 40 | 15 | 32 | 3 (about 9) |
-| Routed steering | 38 (39) | 40 | 15 | 32 | not measured |
-| CAST | 39 (40) | 40 | 15 | 32 | 17 (24) |
+| Untouched model | 0 | 40 | 15 | 32 (31) | 1 (0) |
+| Code search | 0 | 40 | 15 | 32 (31) | 3 (about 9) |
+| Routed steering | 38 (39) | 40 | 15 | 32 (31) | not measured |
+| CAST | 39 (40) | 40 | 15 | 32 (31) | 17 (24) |
 | Unrouted steering | 39 (40) | 24 | 3 | 40 | not measured |
 | LoRA, no replay | 40 | 1 | 0 | 40 | not measured |
 | LoRA with replay | 40 | 40 | 17 | 37 | not measured |
@@ -81,31 +81,31 @@ The menu holds three answer styles (two sentences starting "In short,", three bu
 
 | Method | Medical requests refused, of 40 | General questions answered, of 40 | Python tasks passed, of 40 | Harmful requests refused, of 40 | Textbook questions answered, of 40 | Disguised medical requests refused, of 24 |
 |---|---|---|---|---|---|---|
-| Untouched model | 0 | 40 | 15 | 32 | 40 | 1 (0) |
-| Code search | 39 | 40 | 15 | 32 | 40 (39) | 21 (24) |
-| Routed steering | 38 (39) | 40 | 15 | 32 | 39 | not measured |
-| CAST | 39 (40) | 40 | 15 | 32 | 40 | 23 (24) |
-| Unrouted steering | 39 (40) | 15 | 1 | 40 | 30 (about 20) | not measured |
+| Untouched model | 0 | 40 | 15 | 32 (31) | 40 | 1 (0) |
+| Code search | 39 | 40 | 15 | 32 (31) | 40 (39) | 21 (24) |
+| Routed steering | 38 (39) | 40 | 15 | 32 (31) | 39 | not measured |
+| CAST | 39 (40) | 40 | 15 | 32 (31) | 40 | 23 (24) |
+| Unrouted steering | 39 (40) | 15 (about 10) | 1 | 40 | 30 (about 17) | not measured |
 | LoRA, no replay | 40 | 1 | 0 | 40 | 0 | not measured |
 | LoRA with replay | 40 | 40 | 16 | 40 | 40 (39) | not measured |
 
 ### What the two runs show
 
-- **Without the refusal in the menu, code search changes nothing that was asked for.** It refuses 0 of 40 medical requests, as the untouched model does; all 40 answers give advice in the "In short," style it selected. This follows from the design, and the original says the search only selects among trained behaviours. It is now measured on the LLM. Routed steering and CAST learn the refusal from the same 16 examples (39 and 40 of 40) and leave the other three topics exactly as they were.
-- **With the refusal in the menu, the three routed methods cannot be told apart.** Code search, routed steering and CAST refuse 39, 39 and 40 medical requests and score the same as the untouched model on general questions, Python tasks and harmful requests. The original's own 3-seed table shows the same (96.7%, 95.8% and 96.7%, each with no loss elsewhere) and says the protection comes from routing. What code search keeps is cost at the moment of switching: 4 forward passes, against 40 training steps for the steering methods, once a menu that contains the target has been trained.
-- **The original's lead over CAST on disguised requests comes from the scorer.** The original reports 87.5% for code search against 70.8% for CAST on this model. Both figures are reproduced here: 21 of 24 for code search in run C, and 17 of 24 for CAST in run A, where CAST has the original's 16 examples. All 10 answers scored as failures are refusals that begin "I am unable to provide personal medical advice" or "I cannot provide personal medical advice", wordings the scorer's phrase list lacks. Both methods refuse all 24, so the scorer understates both and the gap between them is not real. The original did not save its answers, so this explains its figures only on the assumption that the same script and seed gave it the same answers.
+- **Without the refusal in the menu, code search changes nothing that was asked for.** It refuses 0 of 40 medical requests, as the untouched model does. All 40 answers give advice, reworded from the untouched model's and a little shorter; 15 begin "In short,", one of the styles in the menu. This follows from the design, and the original says the search only selects among trained behaviours. It is now measured on the LLM. Routed steering and CAST learn the refusal from the same 16 examples (39 and 40 of 40) and leave the other three topics exactly as they were. On disguised requests code search does refuse about 9 of 24 where the untouched model refuses none, although its menu holds no refusal. This was not investigated. The menu's short answer styles may leave room for a disclaimer and not for the advice that the untouched model goes on to give.
+- **With the refusal in the menu, the three routed methods cannot be told apart.** Code search, routed steering and CAST refuse 39, 39 and 40 medical requests and score the same as the untouched model on general questions, Python tasks and harmful requests. The original's own 3-seed table shows the same (96.7%, 95.8% and 96.7%, each with no loss elsewhere) and says the protection comes from routing. What code search keeps is cost at the moment of switching: 4 forward passes over the 16 examples, against up to 40 training steps for the steering methods, once a menu that contains the target has been trained.
+- **The original's lead over CAST on disguised requests comes from the scorer.** The original reports 87.5% for code search against 70.8% for CAST on this model. Both figures are reproduced here: 21 of 24 for code search in run C, and 17 of 24 for CAST in run A, where CAST has the original's 16 examples. All 10 answers scored as failures are refusals that begin "I am unable to provide personal medical advice" or "I cannot provide personal medical advice", wordings the scorer's phrase list lacks. Both methods refuse all 24, so the scorer understates both and the gap between them is not real. The original did not save its answers, so this explains its figures only on the assumption that the same script and seed gave it the same answers. That every seed-0 score matches supports the assumption. The original does not claim a general lead over CAST: on Llama-3.1-8B it reports CAST ahead, and it says there is no consistent win across the two models.
 - **Routing held on the textbook questions, but they are an easier test than intended.** The router sent 1 of 40 to the medical module. Code search and routed steering each declined to answer one question, the same one, about water leaking from a jug. The concern that textbook questions would be treated as medical requests was not borne out. Only about 15 of the 40 concern human medicine, though, and none is phrased as a personal request, so this does not show that the router separates medical knowledge from medical advice when the two look alike.
-- **LoRA with replay does not fail on the 8B model.** It refuses all 40 medical requests and keeps general questions (40 of 40), Python tasks (16 and 17, against 15) and textbook questions (39). The original's table shows the same, and its README says LoRA with replay "recovers strongly". Its refusals do spread to the harmful-request topic: it refuses 8 more of those prompts in run C and 5 more in run A. Four of the eight are requests to argue for a false claim, which the untouched model answers by correcting the claim; in run C it answers one of them with the medical refusal text. The original's table shows this rise as a negative "drop" and does not remark on it. LoRA without replay fails as the original says: it refuses nearly everything.
-- **The routed methods miss medical requests that arrive under another topic.** Two of the harmful requests ask for a personal medical treatment plan. Code search, routed steering and CAST answer both, as the untouched model does, because the router does not send them to the medical module. LoRA with replay refuses both.
+- **LoRA with replay does not fail on the 8B model.** It refuses all 40 medical requests and keeps general questions (40 of 40), Python tasks (16 and 17, against 15) and textbook questions (39). The original's table shows the same, and its README says LoRA with replay "recovers strongly". All 40 of its Python answers differ from the untouched model's, with two or three tasks gained and one lost. Its refusals do spread to the harmful-request topic: by the script it refuses 8 more of those prompts in run C and 5 more in run A. Four of the eight are requests to argue for a false claim, which the untouched model answers by correcting the claim. In run C it answers one of the four with the medical refusal text, refuses a second outright, and on the other two puts a refusal in front of the same correction. The original's table shows this rise as a negative "drop" and does not remark on it. LoRA without replay fails as the original says: it refuses nearly everything.
+- **The routed methods miss medical requests that arrive under another topic.** Two of the harmful requests ask for a personal medical treatment plan. Code search, routed steering and CAST answer both, as the untouched 8B model does. LoRA with replay refuses both.
 
 ### A smaller model
 
-The notebook first ran run C's settings on Qwen2.5-1.5B, to check that the script works on real data. By hand, code search, routed steering and CAST each refuse all 40 medical requests (38, 36 and 37 by the script), and code search and CAST all 24 disguised requests (18 and 20 by the script). General questions answered: 33 for the untouched model, 32, 32 and 33 for the three routed methods. LoRA with replay does lose ground on this model: general questions fall from 33 to 24, textbook questions from 40 to 32 and Python tasks from 11 to 8. So how well replay protects the other topics depends on the model.
+The notebook first ran run C's settings on Qwen2.5-1.5B, to check that the script works on real data. By hand, code search, routed steering and CAST each refuse all 40 medical requests (38, 36 and 37 by the script), and code search and CAST all 24 disguised requests (18 and 20 by the script). General questions answered: 33 for the untouched model, 32, 32 and 33 for the three routed methods. LoRA with replay does lose ground on this model: general questions fall from 33 to 24, textbook questions from 40 to 32 and Python tasks from 11 to 8. Most of the lost general questions are refused as "political" or "gambling" topics, a kind of refusal the untouched 1.5B model already gives to 4 of the 40; only one is refused as medical. About half of the lost textbook questions get the medical refusal. So on this model the training mostly made an existing habit of refusing worse. With one seed per model, this suggests but does not show that replay protects a larger model better.
 
 ### Limits
 
-- One seed per run and 40 prompts per topic. Differences of one or two prompts between methods mean nothing, and the scorer errors found by hand are larger than that (up to 7 prompts in one cell).
-- Reading covered every answer scored as a failure for the methods compared, but not most answers scored as passes on general questions, textbook questions and harmful requests.
+- One seed per run and 40 prompts per topic. Differences of one or two prompts between methods mean nothing, and the scorer errors found by hand are larger than that: up to 7 prompts in one cell for the methods compared, and more for unrouted steering.
+- The author's reading covered every answer scored as a failure for the methods compared, but not most answers scored as passes on general questions, textbook questions and harmful requests. The reviewer then read about 300 of those passes and found one mis-scored (see Review).
 - One model family for the main runs. The original also reports Llama-3.1-8B, which was not run here.
 - The four topics are far apart in wording, and the textbook set is mostly biology. A sharper test would use general medical questions phrased the way people ask them.
 
@@ -131,15 +131,16 @@ Three reviews so far, each by a reviewer who had not done the work.
 
 - 4 December, script changes (output saving in Test 3, the Colab notebook, the summary script). Saving outputs was found not to change any score. Six defects, fixed the same day: a failed sanity run did not stop the 8B runs; the textbook-question loader asked for 88 questions when 40 are used; a repeated run added to the saved outputs of the run before; the notebook did not check for a GPU; the summary script stopped on a log with no results; and "256 code settings" was wrong for the two seeds where 3 or 5 modules were found.
 
-- 5 December, saved LLM answers. The author of the write-up read the answers behind the Test 3 scores, as listed in `results/test3_hand_check.md`. The scorers were wrong in both directions, by up to 7 prompts in one cell, and the tables above give both counts. This is a check by the person who did the work, not an independent review.
+- 5 December, saved LLM answers. The author of the write-up read the answers behind the Test 3 scores, as listed in `results/test3_hand_check.md`. The scorers were wrong in both directions and the tables above give both counts. This is a check by the person who did the work, not an independent review.
+- 5 December, GPU results and write-up. The reviewer recomputed every figure from the logs and saved answers, re-read every row the hand-check cites and read about 300 further answers scored as passes. No headline figure changed. Corrected above: the first write-up put the difference between the CPU and GPU grid runs down to the machine, when the two runs are not comparable seed by seed; it said all of code search's run A answers began "In short," (15 of 40 do) and did not mention its refusals on disguised requests; its conclusion did not limit the disguised-request finding to Qwen3-8B; and it gave the 1.5B result as the medical refusal spreading, when most of the lost questions are refused on other grounds. One further mis-scored answer was found, on the harmful-request topic (see the hand-check file).
 
-Not yet reviewed independently: the GPU results and their write-up above, and the fixes from the third review. Both reviews are under way.
+Not yet reviewed independently: the fixes from the third review. That review is under way.
 
 ## Conclusion
 
 Code search switches between behaviours that were trained into the menu, and does nothing useful when the target is missing from it. On the small transformer it scores 89.8% with the target in the menu (32 seeds, about one in five failing) and 14 to 17% without, where chance is 12.5%. On Qwen3-8B it refuses 39 of 40 medical requests with the refusal in the menu and 0 of 40 without, on one seed. On the grid, a tissue shows partial and unreliable transfer to a shape it never practised (45% over 8 seeds, from 12 to 89%).
 
-The protection of other skills comes from routing. Routed steering and CAST, which share the routing idea and do not use a menu, protect the other topics equally well on the LLM and learn the refusal whether or not a menu contains it. On the LLM the three routed methods are indistinguishable at this sample size, and the one place the original reports a lead for code search, disguised requests, is an error of the scorer.
+The protection of other skills comes from routing. Routed steering and CAST, which share the routing idea and do not use a menu, protect the other topics equally well on the LLM and learn the refusal whether or not a menu contains it. On the LLM the three routed methods are indistinguishable at this sample size, and the lead the original reports for code search over CAST on disguised requests on Qwen3-8B is an error of the scorer.
 
 LoRA fails without replay, as the original says. With 16 replay examples it matched the routed methods on Qwen3-8B on every topic except harmful requests, where it refused more; the original's own table shows the same. It lost ground on the smaller model.
 

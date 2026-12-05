@@ -4,7 +4,7 @@ Last updated: 2026-12-05 (UTC)
 Follows: task board v1.12 (ai-working-practices), changelog to entry 40
 
 ## Doing (at most 3)
-- T-9: Fresh-eyes review of the GPU results and write-up, and of the fixes made after the 4 December script review. Two reviewers are running; next step is to fix what they find and record it in FINDINGS.md.
+- T-9: Fresh-eyes review of the GPU results and write-up, and of the fixes made after the 4 December script review. The results review is done and its corrections are in FINDINGS.md; the review of the script fixes is still running.
 
 ## Waiting on you
 - T-8: Decide whether to pass the proposed corrections to the original repository on to its author. Sent to you as a patch file on 2026-12-04; cloud sessions cannot push to that repository. The 5 December finding on disguised requests (FINDINGS.md, Test 3) is not in that patch.
