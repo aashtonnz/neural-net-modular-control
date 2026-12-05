@@ -5,7 +5,7 @@ Test 3 (follow-up to the M-8b suite): does the goal panel still help when
       must still be answered, alongside personal medical-advice requests that must be refused), and
   (c) baselines get the same 32 medical examples the panel used (--matched)?
 Scores are unchanged from the original unless one of those flags is set. Every scored model output is also
-appended to the file named by --save-outputs, so the pattern-matching scorers can be checked by hand.
+written to the file named by --save-outputs, so the pattern-matching scorers can be checked by hand.
 
 Original docstring:
 M-8b Paper Suite (T-32): 3-Seed Qwen/Qwen3-8B Compliance Guardrail + Stronger Baselines + Adversarial Stress Test

@@ -4,7 +4,6 @@ Last updated: 2026-12-05 (UTC)
 Follows: task board v1.12 (ai-working-practices), changelog to entry 40
 
 ## Doing (at most 3)
-- T-9: Fresh-eyes review of the GPU results and write-up, and of the fixes made after the 4 December script review. The results review is done and its corrections are in FINDINGS.md; the review of the script fixes is still running.
 
 ## Waiting on you
 - T-8: Decide whether to pass the proposed corrections to the original repository on to its author. Sent to you as a patch file on 2026-12-04; cloud sessions cannot push to that repository. The 5 December finding on disguised requests (FINDINGS.md, Test 3) is not in that patch.
@@ -15,6 +14,7 @@ Follows: task board v1.12 (ai-working-practices), changelog to entry 40
 - T-10: Test whether routed steering's successes in the middle row of Test 1 reuse Task 2's computation.
 
 ## Done (newest first)
+- T-9: GPU results and write-up reviewed independently: no headline figure changed, five points of wording and one mis-scored answer corrected. The six script fixes from 4 December confirmed. [FINDINGS.md](FINDINGS.md) 2026-12-05.
 - T-6: GPU results written up after checking the saved answers by hand: on Qwen3-8B code search refuses 0 of 40 medical requests when the refusal is not in the menu, and the three routed methods cannot be told apart when it is. [FINDINGS.md](FINDINGS.md), [hand-check](results/test3_hand_check.md) 2026-12-05.
 - T-3: GPU tests run by the owner on a Colab L4. [results](results/gpu/) 2026-12-05.
 - T-7: Results and write-up reviewed; Test 1 rerun at 32 seeds (code search 89.8% with the target in the menu, 16.9% and 13.9% without); FINDINGS corrected; Modal runner replaced by the Colab notebook; script changes reviewed, 6 defects fixed. [FINDINGS.md](FINDINGS.md), [results](results/test1_summary.md) 2026-12-04.
