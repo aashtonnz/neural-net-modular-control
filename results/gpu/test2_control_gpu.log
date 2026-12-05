@@ -1,0 +1,46 @@
+device: cuda | grid 3x3 tissues of 5x5 cells | 4 options | 8 seeds
+1/4 training the competent parts (input = goal)
+  train it     0  loss/model 0.4341  (1s)
+  train it   100  loss/model 0.0348  (18s)
+  train it   200  loss/model 0.0083  (37s)
+  train it   300  loss/model 0.0054  (53s)
+  train it   400  loss/model 0.0034  (73s)
+  train it   500  loss/model 0.0036  (94s)
+  train it   600  loss/model 0.0062  (115s)
+  train it   700  loss/model 0.0026  (132s)
+  train it   800  loss/model 0.0024  (150s)
+  train it   900  loss/model 0.0020  (167s)
+  train it  1000  loss/model 0.0016  (185s)
+  train it  1100  loss/model 0.0019  (203s)
+  train it  1200  loss/model 0.0018  (220s)
+  train it  1300  loss/model 0.0021  (240s)
+  train it  1400  loss/model 0.0024  (261s)
+  train it  1499  loss/model 0.0017  (282s)
+  patterns settle in ~30 steps; trial runs use 30 steps (284s so far)
+2/4 original task + ceiling
+3/4 steering by search
+4/4 baselines: retraining and prompt tuning
+# 2D test (boundary rule): 3x3 tissues of 5x5 cells, 4 options, 8 seeds (cuda)
+
+| Method | Patterns correct | After damage | Settings correct | Cost |
+|---|---|---|---|---|
+| original task | 100% | 86% | - | - |
+| ceiling (correct settings by hand) | 100% | 80% | - | - |
+| discover + search | 100% | 80% | 100% | 10 probe + 456 search trial runs, 11s |
+| independent search (ignores interactions) | 100% | 80% | 100% | 4 trial runs, 1s |
+| retrain all weights | 0% | 0% | - | 400 gradient steps, 70s |
+| prompt-tune goal inputs | 3% | 1% | - | 400 gradient steps, 49s |
+
+Influence map discovered exactly for 100% of seeds.
+Validity check (ceiling >= 80%, i.e. the parts are competent): OK (100%)
+Pre-registered P1 (within 2 points of ceiling): PASS (100% vs 100%)
+Pre-registered P2 (>= 30 points above best baseline): PASS (100% vs 3%)
+Total time 444s
+
+## Centre tissue forced to one option (holdout=none (control))
+
+| Option at tissue 4 | Ceiling: tissue 4 correct | Ceiling: whole pattern | Search: tissue 4 correct | Search: whole pattern | Search picked that option |
+|---|---|---|---|---|---|
+| 3 | 100% [100, 100, 100, 100, 100, 100, 100, 100] | 100% | 100% | 100% | 100% |
+| 2 | 100% [100, 100, 100, 100, 100, 100, 100, 100] | 100% | 100% | 100% | 100% |
+
