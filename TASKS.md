@@ -6,7 +6,7 @@ Follows: task board v1.12 (ai-working-practices), changelog to entry 40
 ## Doing (at most 3)
 
 ## Waiting on you
-- T-8: Choose how the proposed corrections reach the original repository, which you own: give a cloud session push access to it, or have the patch committed here for you to apply. The patch of 4 December does not yet include the 5 December finding on disguised requests (FINDINGS.md, Test 3).
+- T-8: Apply the proposed corrections to the original repository, if you agree with them: in a clone of it, run `git am` on `proposed-corrections/original-repo-corrections.patch`, then push. The patch holds two commits and includes the 5 December finding on disguised requests. Once applied, the folder here can be deleted.
 
 ## Next (in order)
 - T-12: Before any rerun of Test 3, tighten the textbook-question set: clinical subjects only, no repeated question, no question that needs its removed options, and questions phrased as people ask them.

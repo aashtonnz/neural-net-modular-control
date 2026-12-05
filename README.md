@@ -12,5 +12,6 @@ Results and their limits are in [FINDINGS.md](FINDINGS.md).
 | `gpu_tests_colab.ipynb` | Runs Test 3, and Tests 1 and 2 at 8 seeds, on a Colab GPU. |
 | `summarise_test1.py` | Turns Test 1 logs into the per-seed summary in `results/`. |
 | `results/` | Logs and summaries behind the figures in `FINDINGS.md`. `results/gpu/` holds the files from the GPU run, including every scored LLM answer; `results/test3_hand_check.md` records where reading those answers disagrees with the scorers. |
+| `proposed-corrections/` | A patch of proposed corrections to the original repository, which this session could not push to. Apply it in a clone of the original with `git am original-repo-corrections.patch`. |
 
 The three test scripts are modified copies of scripts in the original repository; each one's header names its source and what was changed. `TASKS.md` is the task board and `AGENTS.md` holds the instructions for AI agents.
